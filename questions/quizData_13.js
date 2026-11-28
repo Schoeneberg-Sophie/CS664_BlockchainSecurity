@@ -1,0 +1,345 @@
+// Ethereum (proof-of-stake, RANDAO, DAO, Beacon Chain and Sharding)
+
+const quizData_13 = [
+  {id: 1,
+   type: "multiple",
+   question: "What does the DAO stand for?",
+   options:  [
+     {id: "a", text: "The A stands for anynomous, meaning users can be anonymised."},
+     {id: "a", text: "The D stands for dynamic, all functions of the smart contract can be adapted by users."},
+     {id: "c", text: "The D stands for decentralised, meaning it uses the blockchain system."},
+     {id: "d", text: "The A stands for autonomous, meaning they are regulated not by users but by smart contracts."}
+     ],
+   correct: ["c"],
+   explanation: "DOA stands for Decentralised Autonomous Organisations that regulate transactions, membership and more via use of smart contract."
+  },
+  {
+    id: 2,
+    type: "multiple",
+    question: "What are some uses of DAOs?",
+    options: [
+      {id: "a", text: "Charity"},
+      {id: "b", text: "Postal Service"},
+      {id: "c", text: "NGOs and non-profit work"},
+      {id: "d", text: "Day Trading"}
+      ],
+    correct: ["a", "c"],
+    explanation: "DAOs are often used to pool funds for charitable causes and coordinate shared, mission-driven initiatives similar to NGOs."
+},
+  {
+    id: 3,
+    type: "single",
+    question: "Why are DAOs considered transparent?",
+    options: [
+      {id: "a", text: "Every DAO has to publish their code of conduct."},
+      {id: "b", text: "Rules can always be changed via majority consenus."},
+      {id: "c", text: "Any member dissatisfied with their rules can get their ETH or tokens back."},
+      {id: "d", text: "The rules are hardcoded into the smart contract and accessible to anybody."}
+      ],
+    correct: ["d"],
+    explanation: "Every user in Ethereum can access the encoded rules in the code and decide whether or not they would like to participate in the community. Additionally, changing the rules is not possible, guaranteeing objectivity in decision-making processes."
+  },
+  {
+  id: 4,
+  type: "multiple",
+  question: "How is membership commonly structured in a DAO?",
+  options: [
+    { id: "a", text: "Token-based membership, where holding governance tokens grants voting rights." },
+    { id: "b", text: "Government-issued license, verified by a central authority." },
+    { id: "c", text: "Subscription-only membership managed by a single CEO." },
+    { id: "d", text: "Share-based membership, where users apply with a tribute and need approval from existing members." }
+  ],
+  correct: ["a", "d"],
+  explanation: "DAOs commonly use token-based membership (permissionless governance tokens) or share-based membership (permissioned proposals approved by existing members for voting shares)."
+},
+  {
+    id: 5,
+    type: "single",
+    question: "How can members of a DAO vote?",
+    options: [
+      {id: "a", text: "Via computational power."},
+      {id: "b", text: "They use a time-based system where the sooner you vote the more likely you are to succeed."},
+      {id: "c", text: "Primarily via tokens."},
+      {id: "d", text: "Only board members vote."}
+      ],
+    correct: ["c"],
+    explanation: "Members of a a DAO most commonly vote via tokens."
+  },
+  {
+    id: 6,
+    type: "multiple",
+    question: "What common types of voting schemes exist in DAOs?",
+    options: [
+      {id: "a", text: "Quorum-based voting"},
+      {id: "b", text: "Proof-of_work mining voting"},
+      {id: "c", text: "Proof-of-stake mining voting"},
+      {id: "d", text: "Quadratic voting"},
+      {id: "e", text: "Delegation-based voting"},
+      {id: "f", text: "Decentralised veto voting"}
+      ],
+    correct: ["a", "d", "e"],
+    explanation: "DAOs commonly use quorum-based voting (requiring a minimumg relative or absolute amount of votes), quadratic voting (voting is tied to financial where, where voting costs increase quadratically) and delegation-based voting (where voting tasks are delegated to others)" 
+      },
+  {
+    id: 7,
+    type: "single",
+    question: "How did a reentrancy attack of The DAO work?",
+    options: [
+      {id: "a", text: "An attacker guesses the private key of a smart contract owner to drain funds directly." },
+      {id: "b", text: "An attacker front-runs a transaction by paying a higher gas fee to jump ahead in the block." },
+      {id: "c", text: "An attacker has a smart contract that has no receive function and initiates a withdrawal of funds from another smart contract. Because there is no receipt function, the money gets withdrawn over and over again."},
+      {id: "d", text: "An attacker overloads a smart contract with spam transactions until its storage permanently locks." }
+  ],
+    correct: ["c"],
+    explanation: "When ETH is sent and no receive() function exists, fallback() runs and can call withdraw() again before the balance is updated."
+},
+  {
+    id: 8,
+    type: "single",
+    question: "True or false: Ethereum Classic is a version that was not reset after The DAO reentrancy attack.",
+    options: [
+      {id: "a", text: "True"},
+      {id: "b", text: "False"}
+      ],
+    ccorrect: ["a"],
+    explanation: "Part of the Ethereum Network refused to accept the roll-back and undoing of the transactions that happened under The DAO attack, thus creating a hard fork."
+  },
+  {
+    id: 9,
+    type: "single",
+    question: "Compared to Proof-of-Work, what advantages does Proof-of-Stake offer?",
+    options: [
+    { id: "a", text: "It eliminates the need for any network participants or validators." },
+    { id: "b", text: "It guarantees zero transaction fees on every block." },
+    { id: "c", text: "It relies on specialized ASIC mining rigs running at maximum heat." },
+    { id: "d", text: "It consumes far less energy." }
+  ],
+  correct: ["d"],
+  explanation: "Proof-of-Stake avoids energy-intensive mining computation by having validators stake tokens, resulting in significantly lower energy consumption than Proof-of-Work."
+},
+  {
+    id: 10,
+    type: "multiple",
+    question: "What changed when Ethereum switched to Proof-of-Stake?",
+    options: [
+      {id: "a", text: "Smart contracts were removed from the main network."},
+      {id: "b", text: "Transaction gas fees were permanently eliminated."},
+      {id: "c", text: "A new consensus layer, Beacon Chain, was added."},
+      {id: "d", text: "The concept of Sharding was later added (dividing the blockchain into smaller pieces)."}
+      ],
+    correct: ["c", "d"],
+    explanation: "Ethereum's transition to Proof-of-Stake introduced the Beacon Chain as its PoS consensus layer alongside sharding designs to improve scalability."
+},
+  {
+    id: 11,
+    type: "single",
+    question: "What is the difference between the execution layer and the consensus layer?",
+    options: [
+      {id: "a", text: "The execution layer handles transactions and smart contract state, while the consensus layer coordinates validators and block selection."},
+      {id: "b", text: "The execution layer stores only historical blocks, while the consensus layer runs all smart contract code." },
+      {id: "c", text: "The execution layer manages Proof-of-Stake validators, while the consensus layer sets user gas prices." },
+      {id: "d", text: "There is no difference; both terms describe the exact same software client." }
+  ],
+    correct: ["a"],
+    explanation: "The execution layer processes transactions and updates state via the EVM, while the consensus layer handles Proof-of-Stake consensus, validator duties, and chain finality."
+},
+  {
+    id: 12,
+    type: "multiple",
+    question: "What statements are incorrect?",
+    options: [
+      {id: "a", text: "In Proof-of-Stake, new blocks can only be proposed by registered nodes (validators)."},
+      {id: "b", text: "In Proof-of-Stake, all validators musst save the whole blockchain."},
+      {id: "c", text: "Validators in Proof-of-Stake show they invested cryptocurrency, miners in Proof-of-Work show they invested energy."},
+      {id: "d", text: "No software requirements are needed to become a validator in Proof-of-Stake."}
+      ],
+    correct: ["a", "d"],
+    explanation: "Proof-of-Stake allows validators to distribute data among other validators and confirm the validity of the data bewteen them."
+  },
+  {
+    id: 13,
+    type: "multiple",
+    question: "What are some requirements for nodes which want to become validators?",
+    options: [
+      {id: "a", text: "They must be using Ethereum for at least 2 years."},
+      {id: "b", text: "They must deposit 32 ETH into the deposit contract."},
+      {id: "c", text: "They are not allowed to run smart contracts anymore to stay objective."},
+      {id: "d", text: "They must run an execution client, a consensus client and a validator software."}
+      ],
+    correct: ["b", "d"],
+    explanation: "Becoming an Ethereum validator requires depositing at least 32 ETH into the deposit contract and running an execution client, a consensus client, and validator client software."
+  },
+    {
+  id: 14,
+  type: "single",
+  question: "What happens after a new node deposits 32 ETH to become a validator?",
+  options: [
+    { id: "a", text: "They immediately propose the very next block without any waiting period." },
+    { id: "b", text: "Their 32 ETH is permanently burned and cannot ever be withdrawn." },
+    { id: "c", text: "They join the activation queue before becoming an active validator." },
+    { id: "d", text: "They are automatically assigned to mine Proof-of-Work blocks first." }
+  ],
+  correct: ["c"],
+  explanation: "After depositing 32 ETH, a new validator enters an activation queue that paces validator onboarding per epoch to keep the network stable."
+},
+ {
+  id: 15,
+  type: "multiple",
+  question: "What happens when a validator is caught cheating (slashed)?",
+  options: [
+    { id: "a", text: "Their staked ETH is doubled and redistributed to miners." },
+    { id: "b", text: "They receive a warning but remain an active validator with full rewards." },
+    { id: "c", text: "They are forcibly exited (removed) from being an active validator." },
+    { id: "d", text: "A portion of their staked ETH is burned as a financial penalty." }
+  ],
+  correct: ["c", "d"],
+  explanation: "When a validator commits a slashable offense (such as double-signing), a portion of their staked ETH is burned and they are forcibly ejected from the validator set."
+},
+  {
+    id: 16,
+    type: "multiple",
+    question: "What are the units of time in Ethereum?",
+    options: [
+      {id: "a", text: "Epochs"},
+      {id: "b", text: "Slots"},
+      {id: "c", text: "Parsecs"},
+      {id: "d", text: "Blocks"}
+      ],
+    correct: ["a", "b"],
+    explanation: "Time is divided into slots, where one block is created for each slot. A slot lasts about 12 seconds. Additionally, an Epoch is comprised of 32 slots (or 6.4 Minutes)."
+  },
+  {
+    id: 17,
+    type: "single",
+    question: "How are duties assigned to validators?",
+    options: [
+      {id: "a", text: "Depending on experience in the network."},
+      {id: "b", text: "Randomly."},
+      {id: "c", text: "Depending on the stakes involved, where higher stakes mean more important duties."},
+      {id: "d", text: "They are assigned by the creator of the organisation."}
+      ],
+    correct: ["b"],
+    explanation: ""
+  },
+  {
+    id: 18,
+    type: "multiple",
+    question: "What are the tpyes of duty a validator can be assigned in Ethereum (Proof-of-Stake)?",
+    options: [
+      {id: "a", text: "Proof-of-Work Miner" },
+      {id: "b", text: "Proposer" },
+      {id: "c", text: "Committee Member" },
+      {id: "d", text: "Gas Fee Collector" }
+  ],
+  correct: ["b", "c"],
+  explanation: "In Ethereum Proof-of-Stake, validators are assigned either as block proposers (creating new blocks) or committee members (attesting to the validity of blocks)."
+},
+  {
+    id: 19,
+    type: "single",
+    question: "What is RANDAO?",
+    options: [
+      {id: "a", text: "An algorithm for pseudo-randomly choosing the proposers and attesters"},
+      {id: "b", text: "A cryptographic wallet that stores private keys offline in hardware." },
+      {id: "c", text: "A consensus mechanism where the fastest GPU always wins the block reward." },
+      {id: "d", text: "A bridge that converts ERC-20 tokens into government fiat currency." }
+  ],
+  correct: ["a"],
+  explanation: "RANDAO generates decentralised pseudo-randomness used to help select Ethereum validator duties like block proposers and attestation committees."
+},
+  {
+  id: 20,
+  type: "single",
+  question: "How does RANDAO help make the selection of proposers and attesters unpredictable?",
+  options: [
+     {id: "a", text: "By letting a single central server pick validators manually each epoch." },
+     {id: "b", text: "By giving every validator a fixed alphabetical rotation order." },
+     {id: "c", text: "By using a coin flip performed by the highest-gas spender." },
+     {id: "d", text: "By combining contributions from participants to generate a shared pseudo-random value." }
+  ],
+  correct: ["d"],
+  explanation: "RANDAO aggregates contributions over time to produce a shared pseudorandom number used to assign validator duties without relying on a single trusted source."
+},
+  {
+    id: 21, 
+    type: "matching",
+    question: "In RANDAO,how is a random number created?",
+    items: [
+      {id: "a", text: "Each party sends a certain amount of ETH as a pledge."},
+      {id: "b", text: "The output is generated from the secret values s"},
+      {id: "c", text: "Each party generates a secret value a and sends the hashed value h."},
+      {id: "d", text: "Each party sends the secret value a and the smart contract checks that h = H(a)."},
+      {id: "e", text: "The pledges are refunded."}
+      ],
+    targets: [
+      {id: "1", text: "Phase 1"},
+      {id: "2", text: "Phase 2"},
+      {id: "3", text: "Phase 3"}
+      ],
+    correct: ["1-a", "1-c", "2-d", "3-e", "3-b"],
+    explanation: "Correct!"
+  },
+  {
+    id: 22,
+    type: "single",
+    question: "How do validators select blocks?",
+    options: [
+      {id: "a", text: "They vote for the most recent one."},
+      {id: "b", text: "They pick blocks at random without checking their parent block." },
+      {id: "c", text: "They always vote for the oldest block from the genesis slot." },
+      {id: "d", text: "They only vote for blocks proposed by their own node." }
+  ],
+    correct: ["a"],
+    explanation: "A validator takes the most recent block (e.g. block #500) that has been validated but not yet attested. They cannot take block #501 if block #500 has not been attested yet. All validators then vote on it."
+  },
+{
+  id: 23,
+  type: "single",
+  question: "In Bitcoin, blocks are only considered settled after 6 subsequent blocks. When are blocks considered settled (finalised) in Ethereum?",
+  options: [
+    { id: "a", text: "Immediately as soon as a single validator proposes the block." },
+    { id: "b", text: "After exactly 6 subsequent blocks, identical to Bitcoin." },
+    { id: "c", text: "Only after the relevant checkpoint is justified and a subsequent checkpoint is finalised." },
+    { id: "d", text: "Only when the next epoch's proposer burns their 32 ETH stake." }
+  ],
+  correct: ["c"],
+  explanation: "In Ethereum Proof-of-Stake, settlement (finality) happens through checkpoints across epochs rather than a fixed count of 6 blocks. Reverting a finalised block would require slashing at least one-third of staked ETH."
+},
+  {
+    id: 24,
+    type: "single",
+    question: "True or False: Finalising a checkpoint on the Ethereum Blockchain burns very little money.",
+    options: [
+      {id: "a", text: "True"},
+      {id: "b", text: "False"}
+      ],
+    correct:["b"],
+    explanation: "Finalising a checkpoint burns a lot of money as a mechanism to decrease the incentive for manipulating the blockchain (such as reversing the checkpoint)."
+  },
+  {
+  id: 25,
+  type: "single",
+  question: "Select the correct statement.",
+  options: [
+    { id: "a", text: "Validators only vote on blocks once every 24 hours." },
+    { id: "b", text: "Validators always vote on two checkpoints at the same time." },
+    { id: "c", text: "Finality in Ethereum occurs within a single 12-second slot." },
+    { id: "d", text: "Validators never check whether a block's parent is valid." }
+  ],
+  correct: ["b"],
+  explanation: "Each Casper FFG attestation includes a vote linking a source checkpoint (latest justified checkpoint) to a target checkpoint (typically the current epoch's checkpoint), in addition to the LMD GHOST head vote."
+},
+  {
+  id: 26,
+  type: "single",
+  question: "What's the difference between a justified checkpoint and a finalised one?",
+  options: [
+    { id: "a", text: "A finalised checkpoint only needs a single validator's vote, while a justified one needs 100% of validators." },
+    { id: "b", text: "A justified checkpoint is final and irreversible, while a finalised checkpoint can be freely replaced every slot." },
+    { id: "c", text: "A justified checkpoint has already been backed by at least two-thirds of staked ETH; a finalised one is a justified checkpoint that becomes finalised when a subsequent checkpoint built on it also becomes justified." },
+    { id: "d", text: "There is no difference; the two terms refer to different names for the genesis block." }
+  ],
+  correct: ["c"],
+  explanation: "In Casper FFG, a checkpoint becomes justified when supported by at least two-thirds of active staked ETH, and becomes finalized once a following checkpoint is also justified—locking in that history unless massive stake is slashed."
+}
+];
