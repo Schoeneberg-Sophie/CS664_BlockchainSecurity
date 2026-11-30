@@ -121,5 +121,18 @@ const quizData_06 = [
     ],
     correct: ["b"],
     explanation: "Transaction malleability allows modifying minor elements of the unlocking signature without invalidating the transaction itself. This alters the calculated TxID before block inclusion, allowing an unprincipled user or relay node to trick off-chain systems into believing an unconfirmed payment failed."
+  },
+  {
+  id: 10,
+    type: "single",
+    question: "What is one consequence of SegWit?",
+    options: [
+      {id: "a", text: "Miners get a higher transaction fee."},
+      {id: "b", text: "Fewer blocks are generated."},
+      {id: "c", text: "A block can contain more transactions."},
+      {id: "d", text: "Including a signature becomes redundant"}
+      ],
+    correct: ["c"],
+    explanation: "More space is now available in a block, since the unlocking script (Witness) is now outside, thus more transactions can be included."
   }
-];
+    ];
