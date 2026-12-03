@@ -65,7 +65,7 @@ const quizData_12 = [
   {
     id: 5,
     type: "single",
-    question: "Between the Account Storage, the Memory and the Stack, two of them are temporary storages, one of them is presistent between function calls. Which one?",
+    question: "Between the Account Storage, the Memory and the Stack, two of them are temporary storages, one of them is persistent between function calls. Which one?",
     options: [
       {id: "a", text: "Account Storage"},
       {id: "b", text: "Memory"},
