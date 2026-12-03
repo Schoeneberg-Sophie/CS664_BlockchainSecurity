@@ -71,7 +71,7 @@ const quizData_13 = [
     question: "What common types of voting schemes exist in DAOs?",
     options: [
       {id: "a", text: "Quorum-based voting"},
-      {id: "b", text: "Proof-of_work mining voting"},
+      {id: "b", text: "Proof-of-work mining voting"},
       {id: "c", text: "Proof-of-stake mining voting"},
       {id: "d", text: "Quadratic voting"},
       {id: "e", text: "Delegation-based voting"},
