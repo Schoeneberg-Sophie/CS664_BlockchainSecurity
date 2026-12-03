@@ -132,7 +132,7 @@ const quizData_12 = [
     question: "What is the gasLimit?",
     options: [
       {id: "a", text: "The total ETH paid for an entire transaction regardless of how many operations run."},
-      {id: "b", text: "The maximum price per gas the sender is willing to pay.""},
+      {id: "b", text: "The maximum price per gas the sender is willing to pay."},
       {id: "c", text: "The maximum units of gas the sender is willing to pay."},
       {id: "d", text: "The current block reward issued to a validator for proposing a block."}
       ],
