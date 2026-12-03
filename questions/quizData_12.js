@@ -116,11 +116,11 @@ const quizData_12 = [
   {
     id: 9,
     type: "single",
-    question: "What happens if the gas is not sufficient to execute a atransaction?",
+    question: "What happens if the gas is not sufficient to execute a a transaction?",
     options: [
       {id: "a", text: "The execution is stopped and continued when enough gas is supplied"},
       {id: "b", text: "A penalty fee has to be paid"},
-      {id: "c", tex: "The transaction will not be completed and the gas will be refunded."},
+      {id: "c", text: "The transaction will not be completed and the gas will be refunded."},
       {id: "d", text: "The transaction will not be completed, but the gas will not be refunded."}
       ],
     correct: ["d"],
