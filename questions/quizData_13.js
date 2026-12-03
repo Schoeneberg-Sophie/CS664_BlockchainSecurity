@@ -146,7 +146,7 @@ const quizData_13 = [
   {
     id: 12,
     type: "multiple",
-    question: "What statements are incorrect?",
+    question: "What statements are correct?",
     options: [
       {id: "a", text: "In Proof-of-Stake, new blocks can only be proposed by registered nodes (validators)."},
       {id: "b", text: "In Proof-of-Stake, all validators musst save the whole blockchain."},
@@ -154,7 +154,7 @@ const quizData_13 = [
       {id: "d", text: "No software requirements are needed to become a validator in Proof-of-Stake."}
       ],
     correct: ["a", "d"],
-    explanation: "Proof-of-Stake allows validators to distribute data among other validators and confirm the validity of the data bewteen them."
+    explanation: "Proof-of-Stake allows validators to distribute data among other validators and confirm the validity of the data between them."
   },
   {
     id: 13,
