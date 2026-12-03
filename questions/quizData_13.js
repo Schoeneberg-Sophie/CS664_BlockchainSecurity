@@ -10,7 +10,7 @@ const quizData_13 = [
      {id: "c", text: "The D stands for decentralised, meaning it uses the blockchain system."},
      {id: "d", text: "The A stands for autonomous, meaning they are regulated not by users but by smart contracts."}
      ],
-   correct: ["c"],
+   correct: ["c", "d"],
    explanation: "DOA stands for Decentralised Autonomous Organisations that regulate transactions, membership and more via use of smart contract."
   },
   {
