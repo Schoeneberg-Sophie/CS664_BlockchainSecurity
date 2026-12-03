@@ -197,7 +197,7 @@ const quizData_12 = [
     question: "True or false: multiple smart contracts can run in parallel.",
     options: [
       {id: "a", text: "True"},
-      {id: "b", text: "True"}
+      {id: "b", text: "False"}
       ],
     correct: ["b"],
     explanation: "Only one smart contract can be executed at a time."
