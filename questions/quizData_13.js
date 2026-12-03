@@ -341,5 +341,18 @@ const quizData_13 = [
   ],
   correct: ["c"],
   explanation: "In Casper FFG, a checkpoint becomes justified when supported by at least two-thirds of active staked ETH, and becomes finalized once a following checkpoint is also justified—locking in that history unless massive stake is slashed."
-}
+},
+  {
+    id: 27,
+    type: "single",
+    question: "What is the ERC-20?",
+    options: [
+      {id: "a", text: "A standard for non-fungible tokens"},
+      {id: "b", text: "A standard for nodes validating blocks"},
+      {id: "c", text: "A standard for fungible tokens"},
+      {id: "d", text: "A rule used for finding consensus"}
+      ],
+    correct: ["c"],
+    explanation: "The ERC-20 is a standard in Ethereum for fungible tokens."
+  }
 ];
