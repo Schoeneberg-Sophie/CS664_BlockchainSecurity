@@ -354,5 +354,18 @@ const quizData_13 = [
       ],
     correct: ["c"],
     explanation: "The ERC-20 is a standard in Ethereum for fungible tokens."
+  },
+  {
+     id: 28,
+    type: "single",
+    question: "What is the ERC-721?",
+    options: [
+      {id: "a", text: "A standard for non-fungible tokens"},
+      {id: "b", text: "A standard for nodes validating blocks"},
+      {id: "c", text: "A standard for fungible tokens"},
+      {id: "d", text: "A rule used for finding consensus"}
+      ],
+    correct: ["a"],
+    explanation: "The ERC-721 is a standard in Ethereum for non-fungible tokens."
   }
 ];
