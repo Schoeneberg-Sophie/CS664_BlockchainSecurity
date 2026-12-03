@@ -89,7 +89,7 @@ const quizData_11 = [
       {id: "a", text: "Each code can only be executed once."},
       {id: "b", text: "The state can only change accoridng to pre-established rules."},
       {id: "c", text: "The machine can only be in exactly one state at a time."},
-      {id: "d", text: "Finite State Machines are icitly created to be executed only once."},
+      {id: "d", text: "Finite State Machines are created to be executed only once."},
       {id: "e", text: "Each state can be reversed given a set of rules."}
       ],
     correct: ["b", "c"],
