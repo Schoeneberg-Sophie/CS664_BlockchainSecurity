@@ -131,10 +131,10 @@ const quizData_12 = [
     type: "single",
     question: "What is the gasLimit?",
     options: [
-      {id: "a", text: ""},
-      {id: "b", text: ""},
+      {id: "a", text: "The total ETH paid for an entire transaction regardless of how many operations run."},
+      {id: "b", text: "The maximum price per gas the sender is willing to pay.""},
       {id: "c", text: "The maximum units of gas the sender is willing to pay."},
-      {id: "d", text: ""}
+      {id: "d", text: "The current block reward issued to a validator for proposing a block."}
       ],
     correct: ["c"],
     explanation: "The gasLimit sets the cap on the total units of gas a transaction is allowed to consume during execution."
