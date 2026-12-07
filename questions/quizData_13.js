@@ -399,7 +399,7 @@ const quizData_13 = [
   {
   id: 29,
   type: "open",
-  question: "Find the vulnerability in this contract. How could an attacker exploit it?",
+  question: "",
   code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
