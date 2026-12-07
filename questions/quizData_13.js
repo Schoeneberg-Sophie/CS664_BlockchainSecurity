@@ -423,5 +423,107 @@ contract Vault {
 }`,
     solution: "Reentrancy: the balance is set to 0 only AFTER the external call. An attacker contract's receive() function calls withdraw() again before the balance is reset, repeatedly draining the vault.",
     explanation: "Fix: follow checks-effects-interactions (set balances[msg.sender] = 0 before the call) or use a reentrancy guard."
-  }
+  },
+  {
+  id: 30,
+  type: "open",
+  question: "Find the arithmetic vulnerability in this contract. How could an attacker trigger it?",
+  code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract TimelockWallet {
+    mapping(address => uint256) public balances;
+    mapping(address => uint256) public lockDuration;
+
+    function extendLock(uint256 extraTime) external {
+        unchecked {
+            lockDuration[msg.sender] -= extraTime;
+        }
+    }
+
+    function withdraw() external {
+        require(lockDuration[msg.sender] == 0, "Still locked");
+        uint256 amount = balances[msg.sender];
+        balances[msg.sender] = 0;
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "Transfer failed");
+    }
+}`,
+  solution: "Unchecked underflow: lockDuration[msg.sender] -= extraTime is wrapped in an unchecked block. If extraTime is greater than lockDuration[msg.sender], it underflows to a huge uint256 value (or if the user sets extraTime equal to lockDuration, it reaches 0 immediately).",
+  explanation: "Fix: remove the unchecked block so Solidity checks for underflow and reverts, and validate lock updates explicitly."
+},
+{
+  id: 31,
+  type: "open",
+  question: "Find the access-control flaw in this contract. How could an attacker exploit it?",
+  code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Treasury {
+    address public owner;
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    function drainTo(address payable recipient) external {
+        require(tx.origin == owner, "Not owner");
+        (bool ok, ) = recipient.call{value: address(this).balance}("");
+        require(ok, "Transfer failed");
+    }
+}`,
+  solution: "tx.origin phishing: drainTo checks tx.origin instead of msg.sender. If an attacker tricks the owner into calling a malicious contract that calls treasury.drainTo(attacker), tx.origin is still the owner and the check passes.",
+  explanation: "Fix: check msg.sender == owner instead of tx.origin == owner, and consider pull payments or role-based access control."
+},
+{
+  id: 32,
+  type: "open",
+  question: "Find the Denial of Service (DoS) vulnerability in this refund function. How could an attacker block refunds?",
+  code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract AuctionRefunds {
+    address[] public bidders;
+    mapping(address => uint256) public bids;
+
+    function bid() external payable {
+        if (bids[msg.sender] == 0) {
+            bidders.push(msg.sender);
+        }
+        bids[msg.sender] += msg.value;
+    }
+
+    function refundAll() external {
+        for (uint256 i = 0; i < bidders.length; i++) {
+            address payable bidder = payable(bidders[i]);
+            uint256 amount = bids[bidder];
+            bids[bidder] = 0;
+            (bool ok, ) = bidder.call{value: amount}("");
+            require(ok, "Refund failed");
+        }
+    }
+}`,
+  solution: "DoS via revert (or gas limit): refundAll loops over all bidders and reverts the entire transaction if any single call fails. An attacker can deploy a contract that rejects ETH (reverts on receive/fallback) so require(ok) always fails and blocks everyone else's refunds.",
+  explanation: "Fix: use a pull-payment pattern where each user calls a withdrawRefund() function for their own balance instead of pushing refunds in a loop."
+},
+{
+  id: 33,
+  type: "open",
+  question: "Find the bug in this payout function and explain what goes wrong when a transfer fails.",
+  code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract RewardPool {
+    mapping(address => uint256) public pendingRewards;
+
+    function claim() external {
+        uint256 amount = pendingRewards[msg.sender];
+        require(amount > 0, "No rewards");
+        pendingRewards[msg.sender] = 0;
+        payable(msg.sender).send(amount);
+    }
+}`,
+  solution: "Unchecked return value: .send(amount) returns false on failure instead of reverting. If the transfer fails (for example, due to out-of-gas or a contract rejecting ETH), pendingRewards[msg.sender] has already been set to 0 and the user loses their reward.",
+  explanation: "Fix: use (bool ok, ) = msg.sender.call{value: amount}(\"\"); and require(ok, \"Transfer failed\"); (and ideally use a reentrancy guard too)."
+}
 ];
