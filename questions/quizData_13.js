@@ -401,5 +401,30 @@ const quizData_13 = [
       ],
     correct: ["a"],
     explanation: "The ERC-721 is a standard in Ethereum for non-fungible tokens."
-  }
+  },
+  {
+  id: 29,
+  type: "open",
+  question: "Find the vulnerability in this contract. How could an attacker exploit it?",
+  code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Vault {
+    mapping(address => uint256) public balances;
+
+    function deposit() external payable {
+        balances[msg.sender] += msg.value;
+    }
+
+    function withdraw() external {
+        uint256 amount = balances[msg.sender];
+        require(amount > 0, "No balance");
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "Transfer failed");
+        balances[msg.sender] = 0;
+    }
+}`,
+  solution: "Reentrancy: the balance is set to 0 only AFTER the external call. An attacker contract's receive() function calls withdraw() again before the balance is reset, repeatedly draining the vault.",
+  explanation: "Fix: follow checks-effects-interactions (set balances[msg.sender] = 0 before the call) or use a reentrancy guard."
+}
 ];
