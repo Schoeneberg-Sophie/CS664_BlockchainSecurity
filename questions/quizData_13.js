@@ -28,12 +28,6 @@ function renderOpenQuestion(q, container) {
   container.append(title, pre, btn, solution);
 }
 
-// in your existing render function:
-if (q.type === "open") {
-  renderOpenQuestion(q, container);
-  return;
-}
-
 const quizData_13 = [
   {id: 1,
    type: "multiple",
