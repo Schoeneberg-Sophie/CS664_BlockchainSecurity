@@ -39,13 +39,13 @@ const quizData_13 = [
    type: "multiple",
    question: "What does the DAO stand for?",
    options:  [
-     {id: "a", text: "The A stands for anynomous, meaning users can be anonymised."},
+     {id: "a", text: "The A stands for anonymous, meaning users can be anonymised."},
      {id: "a", text: "The D stands for dynamic, all functions of the smart contract can be adapted by users."},
      {id: "c", text: "The D stands for decentralised, meaning it uses the blockchain system."},
      {id: "d", text: "The A stands for autonomous, meaning they are regulated not by users but by smart contracts."}
      ],
    correct: ["c", "d"],
-   explanation: "DOA stands for Decentralised Autonomous Organisations that regulate transactions, membership and more via use of smart contract."
+   explanation: "DAO stands for Decentralised Autonomous Organisations that regulate transactions, membership and more via use of smart contract."
   },
   {
     id: 2,
@@ -112,7 +112,7 @@ const quizData_13 = [
       {id: "f", text: "Decentralised veto voting"}
       ],
     correct: ["a", "d", "e"],
-    explanation: "DAOs commonly use quorum-based voting (requiring a minimumg relative or absolute amount of votes), quadratic voting (voting is tied to financial where, where voting costs increase quadratically) and delegation-based voting (where voting tasks are delegated to others)" 
+    explanation: "DAOs commonly use quorum-based voting (requiring a minimum relative or absolute amount of votes), quadratic voting (voting is tied to financial ability, where voting costs increase quadratically) and delegation-based voting (where voting tasks are delegated to others)" 
       },
   {
     id: 7,
@@ -135,7 +135,7 @@ const quizData_13 = [
       {id: "a", text: "True"},
       {id: "b", text: "False"}
       ],
-    ccorrect: ["a"],
+    correct: ["a"],
     explanation: "Part of the Ethereum Network refused to accept the roll-back and undoing of the transactions that happened under The DAO attack, thus creating a hard fork."
   },
   {
@@ -183,11 +183,11 @@ const quizData_13 = [
     question: "What statements are correct?",
     options: [
       {id: "a", text: "In Proof-of-Stake, new blocks can only be proposed by registered nodes (validators)."},
-      {id: "b", text: "In Proof-of-Stake, all validators musst save the whole blockchain."},
+      {id: "b", text: "In Proof-of-Stake, all validators must save the whole blockchain."},
       {id: "c", text: "Validators in Proof-of-Stake show they invested cryptocurrency, miners in Proof-of-Work show they invested energy."},
       {id: "d", text: "No software requirements are needed to become a validator in Proof-of-Stake."}
       ],
-    correct: ["a", "d"],
+    correct: ["a", "c"],
     explanation: "Proof-of-Stake allows validators to distribute data among other validators and confirm the validity of the data between them."
   },
   {
@@ -258,7 +258,7 @@ const quizData_13 = [
   {
     id: 18,
     type: "multiple",
-    question: "What are the tpyes of duty a validator can be assigned in Ethereum (Proof-of-Stake)?",
+    question: "What are the types of duty a validator can be assigned in Ethereum (Proof-of-Stake)?",
     options: [
       {id: "a", text: "Proof-of-Work Miner" },
       {id: "b", text: "Proposer" },
@@ -300,7 +300,7 @@ const quizData_13 = [
     question: "In RANDAO,how is a random number created?",
     items: [
       {id: "a", text: "Each party sends a certain amount of ETH as a pledge."},
-      {id: "b", text: "The output is generated from the secret values s"},
+      {id: "b", text: "The output is generated from the secret values a"},
       {id: "c", text: "Each party generates a secret value a and sends the hashed value h."},
       {id: "d", text: "Each party sends the secret value a and the smart contract checks that h = H(a)."},
       {id: "e", text: "The pledges are refunded."}
