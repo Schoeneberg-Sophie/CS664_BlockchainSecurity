@@ -595,599 +595,625 @@
         }
 
         // Quiz state
-        let sessionQuestions = [];
-        let questionWeights = [];
-        let remainingQuestions = [];
-        let activeQuestionPointer = -1;
-        let score = 0;
-        let totalAnswered = 0;
-        let targetQuestionCount = 0;
-        let answered = false;
-        let selectedKeys = new Set();
+let sessionQuestions = [];
+let questionWeights = [];
+let remainingQuestions = [];
+let activeQuestionPointer = -1;
+let score = 0;
+let totalAnswered = 0;
+let targetQuestionCount = 0;
+let answered = false;
+let selectedKeys = new Set();
 
-        // DOM references
-        const placeholderScreen =
-            document.getElementById("placeholder-screen");
-        const quizScreen =
-            document.getElementById("quiz");
-        const progressElement =
-            document.getElementById("progress");
-        const topicBadgeElement =
-            document.getElementById("question-topic");
-        const questionElement =
-            document.getElementById("question");
-        const imageElement =
-            document.getElementById("question-image");
-        const hintElement =
-            document.getElementById("hint");
-        const optionsElement =
-            document.getElementById("options");
-        const checkButton =
-            document.getElementById("check-btn");
-        const nextButton =
-            document.getElementById("next-btn");
-        const feedbackElement =
-            document.getElementById("feedback");
-        const resultElement =
-            document.getElementById("result");
+// DOM references
+const placeholderScreen =
+    document.getElementById("placeholder-screen");
+const quizScreen =
+    document.getElementById("quiz");
+const progressElement =
+    document.getElementById("progress");
+const topicBadgeElement =
+    document.getElementById("question-topic");
+const questionElement =
+    document.getElementById("question");
+const imageElement =
+    document.getElementById("question-image");
+const hintElement =
+    document.getElementById("hint");
+const optionsElement =
+    document.getElementById("options");
+const checkButton =
+    document.getElementById("check-btn");
+const nextButton =
+    document.getElementById("next-btn");
+const feedbackElement =
+    document.getElementById("feedback");
+const resultElement =
+    document.getElementById("result");
 
-        // Start or restart a quiz
-        function startQuiz(selectedLecture, btnElement) {
-            let pool = [];
+// Start or restart a quiz
+function startQuiz(selectedLecture, btnElement) {
+    let pool = [];
 
-            if (selectedLecture === "all") {
-                Object.entries(availableLectures).forEach(([lecId, questions]) => {
-                    if (Array.isArray(questions)) {
-                        questions.forEach(q => {
-                            pool.push({ ...q, _lectureId: lecId });
-                        });
-                    }
+    if (selectedLecture === "all") {
+        Object.entries(availableLectures).forEach(([lecId, questions]) => {
+            if (Array.isArray(questions)) {
+                questions.forEach(q => {
+                    pool.push({ ...q, _lectureId: lecId });
                 });
-
-                // Optional fallback for a legacy combined data file
-                if (
-                    pool.length === 0 &&
-                    typeof quizData !== "undefined" &&
-                    Array.isArray(quizData)
-                ) {
-                    pool = [...quizData];
-                }
-            } else {
-                const rawList = availableLectures[selectedLecture] || [];
-                pool = Array.isArray(rawList)
-                    ? rawList.map(q => ({ ...q, _lectureId: selectedLecture }))
-                    : [];
             }
+        });
 
-            if (!Array.isArray(pool) || pool.length === 0) {
-                alert(
-                    "No questions found for the selected lecture. " +
-                    "Check that the question data file exists and " +
-                    "contains questions."
-                );
-                return;
-            }
-
-            // Validate the basic question structure
-            pool = pool.filter(q =>
-                q &&
-                typeof q.question === "string" &&
-                (
-                    q.type === "text" ||
-                    (
-                        q.type === "matching" &&
-                        Array.isArray(q.items) &&
-                        Array.isArray(q.targets)
-                    ) ||
-                    (
-                        ["single", "multiple"].includes(q.type) &&
-                        q.options &&
-                        typeof q.options === "object"
-                    )
-                )
-            );
-
-            if (pool.length === 0) {
-                alert("No valid questions were found in this lecture.");
-                return;
-            }
-
-            // Fisher-Yates shuffle: random order without repeats
-            sessionQuestions = [...pool];
-
-            for (let i = sessionQuestions.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [
-                    sessionQuestions[i],
-                    sessionQuestions[j]
-                ] = [
-                    sessionQuestions[j],
-                    sessionQuestions[i]
-                ];
-            }
-
-            targetQuestionCount = sessionQuestions.length;
-
-            // Track remaining question indices
-            remainingQuestions = sessionQuestions.map(
-                (_, index) => index
-            );
-            questionWeights = new Array(
-                targetQuestionCount
-            ).fill(1);
-            activeQuestionPointer = -1;
-            score = 0;
-            totalAnswered = 0;
-            answered = false;
-            selectedKeys = new Set();
-
-            // Update active lecture button
-            document.querySelectorAll(".lecture-btn").forEach(button => {
-                button.classList.remove("active");
-            });
-
-            if (btnElement) {
-                btnElement.classList.add("active");
-            }
-
-            placeholderScreen.style.display = "none";
-            resultElement.replaceChildren();
-            quizScreen.style.display = "block";
-
-            nextQuestion();
+        // Optional fallback for a legacy combined data file
+        if (
+            pool.length === 0 &&
+            typeof quizData !== "undefined" &&
+            Array.isArray(quizData)
+        ) {
+            pool = [...quizData];
         }
+    } else {
+        const rawList = availableLectures[selectedLecture] || [];
+        pool = Array.isArray(rawList)
+            ? rawList.map(q => ({ ...q, _lectureId: selectedLecture }))
+            : [];
+    }
 
-        // Weighted selection from unanswered questions only
-        function getWeightedRandomIndex() {
-            if (remainingQuestions.length === 0) {
-                return -1;
-            }
+    if (!Array.isArray(pool) || pool.length === 0) {
+        alert(
+            "No questions found for the selected lecture. " +
+            "Check that the question data file exists and " +
+            "contains questions."
+        );
+        return;
+    }
 
-            const totalWeight = remainingQuestions.reduce(
-                (sum, index) => sum + questionWeights[index],
-                0
-            );
-            let randomNum = Math.random() * totalWeight;
-            for (const index of remainingQuestions) {
-                randomNum -= questionWeights[index];
-                if (randomNum < 0) {
-                    return index;
-                }
-            }
-            return remainingQuestions[
-                remainingQuestions.length - 1
-            ];
+    // Validate the basic question structure
+    pool = pool.filter(q =>
+        q &&
+        typeof q.question === "string" &&
+        (
+            q.type === "text" ||
+            (
+                q.type === "open" &&
+                typeof q.code === "string" &&
+                typeof q.solution === "string"
+            ) ||
+            (
+                q.type === "matching" &&
+                Array.isArray(q.items) &&
+                Array.isArray(q.targets)
+            ) ||
+            (
+                ["single", "multiple"].includes(q.type) &&
+                q.options &&
+                typeof q.options === "object"
+            )
+        )
+    );
+
+    if (pool.length === 0) {
+        alert("No valid questions were found in this lecture.");
+        return;
+    }
+
+    // Fisher-Yates shuffle: random order without repeats
+    sessionQuestions = [...pool];
+
+    for (let i = sessionQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [
+            sessionQuestions[i],
+            sessionQuestions[j]
+        ] = [
+            sessionQuestions[j],
+            sessionQuestions[i]
+        ];
+    }
+
+    targetQuestionCount = sessionQuestions.length;
+
+    // Track remaining question indices
+    remainingQuestions = sessionQuestions.map(
+        (_, index) => index
+    );
+    questionWeights = new Array(
+        targetQuestionCount
+    ).fill(1);
+    activeQuestionPointer = -1;
+    score = 0;
+    totalAnswered = 0;
+    answered = false;
+    selectedKeys = new Set();
+
+    // Update active lecture button
+    document.querySelectorAll(".lecture-btn").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    if (btnElement) {
+        btnElement.classList.add("active");
+    }
+
+    placeholderScreen.style.display = "none";
+    resultElement.replaceChildren();
+    quizScreen.style.display = "block";
+
+    nextQuestion();
+}
+
+// Weighted selection from unanswered questions only
+function getWeightedRandomIndex() {
+    if (remainingQuestions.length === 0) {
+        return -1;
+    }
+
+    const totalWeight = remainingQuestions.reduce(
+        (sum, index) => sum + questionWeights[index],
+        0
+    );
+    let randomNum = Math.random() * totalWeight;
+    for (const index of remainingQuestions) {
+        randomNum -= questionWeights[index];
+        if (randomNum < 0) {
+            return index;
         }
+    }
+    return remainingQuestions[
+        remainingQuestions.length - 1
+    ];
+}
 
-        // Display the current question
-        function loadQuestion() {
-            const q = sessionQuestions[activeQuestionPointer];
+// Display the current question
+function loadQuestion() {
+    const q = sessionQuestions[activeQuestionPointer];
 
-            if (!q) {
-                showResult();
-                return;
-            }
+    if (!q) {
+        showResult();
+        return;
+    }
 
-            answered = false;
-            selectedKeys = new Set();
-            progressElement.textContent =
-                `Question ${totalAnswered + 1} of ${targetQuestionCount}`;
+    answered = false;
+    selectedKeys = new Set();
+    progressElement.textContent =
+        `Question ${totalAnswered + 1} of ${targetQuestionCount}`;
 
-            const topic = getTopicMeta(q._lectureId);
-            topicBadgeElement.textContent = topic.label;
-            topicBadgeElement.className = `topic-badge ${topic.className}`;
+    const topic = getTopicMeta(q._lectureId);
+    topicBadgeElement.textContent = topic.label;
+    topicBadgeElement.className = `topic-badge ${topic.className}`;
 
-            questionElement.textContent = q.question;
-            optionsElement.replaceChildren();
-            feedbackElement.style.display = "none";
-            feedbackElement.className = "";
-            nextButton.style.display = "none";
-            checkButton.style.display = "none";
-            checkButton.disabled = true;
-            hintElement.textContent = "";
+    questionElement.textContent = q.question;
+    optionsElement.replaceChildren();
+    feedbackElement.style.display = "none";
+    feedbackElement.className = "";
+    nextButton.style.display = "none";
+    nextButton.disabled = false;
+    checkButton.style.display = "none";
+    checkButton.disabled = true;
+    hintElement.textContent = "";
 
-            // Optional question image
-            if (q.image) {
-                imageElement.src = q.image;
-                imageElement.style.display = "block";
-            } else {
-                imageElement.removeAttribute("src");
-                imageElement.style.display = "none";
-            }
+    // Optional question image
+    if (q.image) {
+        imageElement.src = q.image;
+        imageElement.style.display = "block";
+    } else {
+        imageElement.removeAttribute("src");
+        imageElement.style.display = "none";
+    }
 
-            // Text-answer question
-            if (q.type === "text") {
-                const input = document.createElement("input");
+    // Open code-review question
+    if (q.type === "open" && typeof renderOpenQuestion === "function") {
+        hintElement.textContent = "Review the code, then reveal the solution.";
+        nextButton.style.display = "block";
+        nextButton.disabled = true;
+        nextButton.textContent =
+            totalAnswered + 1 < targetQuestionCount
+                ? "Next Question"
+                : "Show Result";
 
-                input.type = "text";
-                input.id = "text-answer";
-                input.placeholder = "Type your answer...";
-                input.autocomplete = "off";
-                input.setAttribute("aria-label", "Your answer");
-                input.addEventListener("input", () => {
-                    checkButton.disabled =
-                        input.value.trim() === "";
-                });
-
-                input.addEventListener("keydown", event => {
-                    if (
-                        event.key === "Enter" &&
-                        !answered &&
-                        input.value.trim() !== ""
-                    ) {
-                        submitCurrent();
-                    }
-                });
-
-                optionsElement.appendChild(input);
-
-                checkButton.style.display = "block";
-                checkButton.disabled = true;
-
-                input.focus();
-                return;
-            }
-
-            // Matching question
-            if (q.type === "matching") {
-                hintElement.textContent = "Match each item to its category.";
-                checkButton.style.display = "block";
-                checkButton.disabled = true;
-
-                q.items.forEach(item => {
-                    const row = document.createElement("div");
-                    row.className = "matching-row";
-                    row.dataset.itemId = item.id;
-
-                    const label = document.createElement("div");
-                    label.className = "matching-item-text";
-                    label.textContent = item.text;
-
-                    const select = document.createElement("select");
-                    select.className = "matching-select";
-                    select.dataset.itemId = item.id;
-
-                    const defaultOpt = document.createElement("option");
-                    defaultOpt.value = "";
-                    defaultOpt.textContent = "-- Select a match --";
-                    select.appendChild(defaultOpt);
-
-                    q.targets.forEach(target => {
-                        const opt = document.createElement("option");
-                        opt.value = target.id;
-                        opt.textContent = target.text;
-                        select.appendChild(opt);
-                    });
-
-                    select.addEventListener("change", () => {
-                        const selects = optionsElement.querySelectorAll(".matching-select");
-                        const allSelected = [...selects].every(s => s.value !== "");
-                        checkButton.disabled = !allSelected;
-                    });
-
-                    row.append(label, select);
-                    optionsElement.appendChild(row);
-                });
-                return;
-            }
-
-            // Multiple-choice question
-            if (q.type === "multiple") {
-                hintElement.textContent = "Select all that apply.";
-                checkButton.style.display = "block";
-                checkButton.disabled = true;
-            }
-
-            // Single-choice and multiple-choice options
-            Object.entries(q.options).forEach(([index, option]) => {
-                const button = document.createElement("button");
-
-                button.type = "button";
-
-                // Support both object options and string options
-                const key = typeof option === "object" && option !== null
-                    ? option.id
-                    : index;
-                const text = typeof option === "object" && option !== null
-                    ? option.text
-                    : option;
-
-                button.textContent = text;
-                button.dataset.key = key;
-
-                button.addEventListener("click", () => {
-                    selectOption(key, button);
-                });
-
-                optionsElement.appendChild(button);
-            });
-        }
-
-        // Normalize correct answers into an array of strings
-        function getCorrectAnswers(q) {
-            const correct = q.correct;
-
-            if (Array.isArray(correct)) {
-                return correct.map(String);
-            }
-
-            if (correct !== undefined && correct !== null) {
-                return [String(correct)];
-            }
-
-            return [];
-        }
-
-        // Select an option
-        function selectOption(key, button) {
-            if (answered) {
-                return;
-            }
-            const q = sessionQuestions[activeQuestionPointer];
-            if (q.type === "single") {
-                submitAnswer([key]);
-                return;
-            }
-            if (q.type !== "multiple") {
-                return;
-            }
-            if (selectedKeys.has(key)) {
-                selectedKeys.delete(key);
-                button.classList.remove("selected");
-            } else {
-                selectedKeys.add(key);
-                button.classList.add("selected");
-            }
-            checkButton.disabled = selectedKeys.size === 0;
-        }
-
-        // Submit the current answer
-        function submitCurrent() {
-            if (answered) {
-                return;
-            }
-
-            const q = sessionQuestions[activeQuestionPointer];
-
-            if (q.type === "text") {
-                const input = document.getElementById("text-answer");
-
-                if (!input || input.value.trim() === "") {
-                    return;
-                }
-
-                submitAnswer(input.value.trim());
-            } else if (q.type === "matching") {
-                const selects = optionsElement.querySelectorAll(".matching-select");
-                const pairs = [];
-                for (const s of selects) {
-                    if (!s.value) {
-                        return;
-                    }
-                    pairs.push(`${s.value}-${s.dataset.itemId}`);
-                }
-                submitAnswer(pairs);
-            } else {
-                if (selectedKeys.size === 0) {
-                    return;
-                }
-
-                submitAnswer([...selectedKeys]);
-            }
-        }
-
-        // Check the submitted answer
-        function checkAnswer(q, given) {
-            if (q.type === "text") {
-                const normalize = value =>
-                    String(value)
-                        .trim()
-                        .toLowerCase()
-                        .replace(/\s+/g, " ");
-
-                const answers = Array.isArray(q.answers)
-                    ? q.answers
-                    : q.answers != null
-                        ? [q.answers]
-                        : [];
-
-                return answers.some(answer =>
-                    normalize(answer) === normalize(given)
-                );
-            }
-
-            const correct = getCorrectAnswers(q);
-            const selected = Array.isArray(given)
-                ? given.map(String)
-                : [String(given)];
-
-            const correctSet = new Set(correct);
-            const selectedSet = new Set(selected);
-
-            return (
-                correctSet.size > 0 &&
-                correctSet.size === selectedSet.size &&
-                [...correctSet].every(key => selectedSet.has(key))
-            );
-        }
-
-        // Grade and display feedback
-        function submitAnswer(given) {
-            if (answered) {
-                return;
-            }
-
-            const q = sessionQuestions[activeQuestionPointer];
+        renderOpenQuestion(q, optionsElement, () => {
             answered = true;
             totalAnswered++;
-            const isCorrect = checkAnswer(q, given);
-            if (isCorrect) {
-                score++;
-                questionWeights[activeQuestionPointer] = Math.max(
-                    1,
-                    questionWeights[activeQuestionPointer] - 0.5
-                );
-            } else {
-                questionWeights[activeQuestionPointer] += 2;
+            progressElement.textContent =
+                `Question ${totalAnswered} of ${targetQuestionCount}`;
+            nextButton.disabled = false;
+        });
+        return;
+    }
+
+    // Text-answer question
+    if (q.type === "text") {
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.id = "text-answer";
+        input.placeholder = "Type your answer...";
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", "Your answer");
+        input.addEventListener("input", () => {
+            checkButton.disabled =
+                input.value.trim() === "";
+        });
+
+        input.addEventListener("keydown", event => {
+            if (
+                event.key === "Enter" &&
+                !answered &&
+                input.value.trim() !== ""
+            ) {
+                submitCurrent();
             }
+        });
 
-            // Display answer results
-            if (q.type === "text") {
-                const input = document.getElementById("text-answer");
+        optionsElement.appendChild(input);
 
-                if (input) {
-                    input.disabled = true;
-                    input.classList.add(
-                        isCorrect ? "correct" : "wrong"
-                    );
-                }
-            } else if (q.type === "matching") {
-                const correctSet = new Set(getCorrectAnswers(q));
-                const targetMap = Object.fromEntries(
-                    q.targets.map(t => [String(t.id), t.text])
-                );
+        checkButton.style.display = "block";
+        checkButton.disabled = true;
 
-                optionsElement.querySelectorAll(".matching-row").forEach(row => {
-                    const select = row.querySelector(".matching-select");
-                    const itemId = row.dataset.itemId;
-                    const pair = `${select.value}-${itemId}`;
-                    select.disabled = true;
+        input.focus();
+        return;
+    }
 
-                    if (correctSet.has(pair)) {
-                        row.classList.add("correct");
-                    } else {
-                        row.classList.add("wrong");
-                        const validTargets = [...correctSet]
-                            .filter(p => p.endsWith(`-${itemId}`))
-                            .map(p => targetMap[p.split("-")[0]])
-                            .join(", ");
-                        const note = document.createElement("div");
-                        note.className = "matching-answer-note";
-                        note.textContent = `Correct match: ${validTargets}`;
-                        row.appendChild(note);
-                    }
-                });
-            } else {
-                const chosen = new Set(
-                    Array.isArray(given) ? given.map(String) : [String(given)]
-                );
+    // Matching question
+    if (q.type === "matching") {
+        hintElement.textContent = "Match each item to its category.";
+        checkButton.style.display = "block";
+        checkButton.disabled = true;
 
-                const correctAnswers = getCorrectAnswers(q);
+        q.items.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "matching-row";
+            row.dataset.itemId = item.id;
 
-                optionsElement.querySelectorAll("button").forEach(button => {
-                    const key = button.dataset.key;
-                    const isRight = correctAnswers.includes(key);
+            const label = document.createElement("div");
+            label.className = "matching-item-text";
+            label.textContent = item.text;
 
-                    button.disabled = true;
-                    button.classList.remove("selected");
+            const select = document.createElement("select");
+            select.className = "matching-select";
+            select.dataset.itemId = item.id;
 
-                    if (chosen.has(key)) {
-                        button.classList.add(
-                            isRight ? "correct" : "wrong"
-                        );
-                    } else if (isRight) {
-                        button.classList.add(
-                            q.type === "multiple" ? "missed" : "correct"
-                        );
-                    }
-                });
-            }
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.textContent = "-- Select a match --";
+            select.appendChild(defaultOpt);
 
-            checkButton.style.display = "none";
+            q.targets.forEach(target => {
+                const opt = document.createElement("option");
+                opt.value = target.id;
+                opt.textContent = target.text;
+                select.appendChild(opt);
+            });
 
-            showFeedback(q, isCorrect);
+            select.addEventListener("change", () => {
+                const selects = optionsElement.querySelectorAll(".matching-select");
+                const allSelected = [...selects].every(s => s.value !== "");
+                checkButton.disabled = !allSelected;
+            });
 
-            nextButton.textContent =
-                totalAnswered < targetQuestionCount
-                    ? "Next Question"
-                    : "Show Result";
+            row.append(label, select);
+            optionsElement.appendChild(row);
+        });
+        return;
+    }
 
-            nextButton.style.display = "block";
+    // Multiple-choice question
+    if (q.type === "multiple") {
+        hintElement.textContent = "Select all that apply.";
+        checkButton.style.display = "block";
+        checkButton.disabled = true;
+    }
+
+    // Single-choice and multiple-choice options
+    Object.entries(q.options).forEach(([index, option]) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        // Support both object options and string options
+        const key = typeof option === "object" && option !== null
+            ? option.id
+            : index;
+        const text = typeof option === "object" && option !== null
+            ? option.text
+            : option;
+
+        button.textContent = text;
+        button.dataset.key = key;
+
+        button.addEventListener("click", () => {
+            selectOption(key, button);
+        });
+
+        optionsElement.appendChild(button);
+    });
+}
+
+// Normalize correct answers into an array of strings
+function getCorrectAnswers(q) {
+    const correct = q.correct;
+
+    if (Array.isArray(correct)) {
+        return correct.map(String);
+    }
+
+    if (correct !== undefined && correct !== null) {
+        return [String(correct)];
+    }
+
+    return [];
+}
+
+// Select an option
+function selectOption(key, button) {
+    if (answered) {
+        return;
+    }
+    const q = sessionQuestions[activeQuestionPointer];
+    if (q.type === "single") {
+        submitAnswer([key]);
+        return;
+    }
+    if (q.type !== "multiple") {
+        return;
+    }
+    if (selectedKeys.has(key)) {
+        selectedKeys.delete(key);
+        button.classList.remove("selected");
+    } else {
+        selectedKeys.add(key);
+        button.classList.add("selected");
+    }
+    checkButton.disabled = selectedKeys.size === 0;
+}
+
+// Submit the current answer
+function submitCurrent() {
+    if (answered) {
+        return;
+    }
+
+    const q = sessionQuestions[activeQuestionPointer];
+
+    if (q.type === "text") {
+        const input = document.getElementById("text-answer");
+
+        if (!input || input.value.trim() === "") {
+            return;
         }
 
-        // Show answer feedback safely
-        function showFeedback(q, isCorrect) {
-            feedbackElement.replaceChildren();
-
-            const title = document.createElement("strong");
-
-            title.textContent = isCorrect
-                ? "Correct! "
-                : "Not quite. ";
-
-            feedbackElement.appendChild(title);
-
-            if (!isCorrect && q.type === "text") {
-                const answers = Array.isArray(q.answers)
-                    ? q.answers
-                    : q.answers != null
-                        ? [q.answers]
-                        : [];
-
-                if (answers.length > 0) {
-                    feedbackElement.appendChild(
-                        document.createTextNode(
-                            `Accepted answer: ${answers.join(" / ")}. `
-                        )
-                    );
-                }
+        submitAnswer(input.value.trim());
+    } else if (q.type === "matching") {
+        const selects = optionsElement.querySelectorAll(".matching-select");
+        const pairs = [];
+        for (const s of selects) {
+            if (!s.value) {
+                return;
             }
-
-            if (q.explanation) {
-                feedbackElement.appendChild(
-                    document.createTextNode(q.explanation)
-                );
-            }
-            feedbackElement.className = isCorrect ? "ok" : "bad";
-            feedbackElement.style.display = "block";
+            pairs.push(`${s.value}-${s.dataset.itemId}`);
+        }
+        submitAnswer(pairs);
+    } else {
+        if (selectedKeys.size === 0) {
+            return;
         }
 
-        // Move to the next unanswered question
-        function nextQuestion() {
-            if (totalAnswered >= targetQuestionCount) {
-                showResult();
-                return;
-            }
+        submitAnswer([...selectedKeys]);
+    }
+}
 
-            const nextIndex = getWeightedRandomIndex();
-            if (nextIndex === -1) {
-                showResult();
-                return;
-            }
-            activeQuestionPointer = nextIndex;
+// Check the submitted answer
+function checkAnswer(q, given) {
+    if (q.type === "text") {
+        const normalize = value =>
+            String(value)
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, " ");
 
-            // Remove the selected index so it cannot repeat
-            remainingQuestions = remainingQuestions.filter(
-                index => index !== nextIndex
+        const answers = Array.isArray(q.answers)
+            ? q.answers
+            : q.answers != null
+                ? [q.answers]
+                : [];
+
+        return answers.some(answer =>
+            normalize(answer) === normalize(given)
+        );
+    }
+
+    const correct = getCorrectAnswers(q);
+    const selected = Array.isArray(given)
+        ? given.map(String)
+        : [String(given)];
+
+    const correctSet = new Set(correct);
+    const selectedSet = new Set(selected);
+
+    return (
+        correctSet.size > 0 &&
+        correctSet.size === selectedSet.size &&
+        [...correctSet].every(key => selectedSet.has(key))
+    );
+}
+
+// Grade and display feedback
+function submitAnswer(given) {
+    if (answered) {
+        return;
+    }
+
+    const q = sessionQuestions[activeQuestionPointer];
+    answered = true;
+    totalAnswered++;
+    const isCorrect = checkAnswer(q, given);
+    if (isCorrect) {
+        score++;
+        questionWeights[activeQuestionPointer] = Math.max(
+            1,
+            questionWeights[activeQuestionPointer] - 0.5
+        );
+    } else {
+        questionWeights[activeQuestionPointer] += 2;
+    }
+
+    // Display answer results
+    if (q.type === "text") {
+        const input = document.getElementById("text-answer");
+
+        if (input) {
+            input.disabled = true;
+            input.classList.add(
+                isCorrect ? "correct" : "wrong"
             );
-            loadQuestion();
         }
+    } else if (q.type === "matching") {
+        const correctSet = new Set(getCorrectAnswers(q));
+        const targetMap = Object.fromEntries(
+            q.targets.map(t => [String(t.id), t.text])
+        );
 
-        // Display the final score
-        function showResult() {
-            quizScreen.style.display = "none";
-            resultElement.replaceChildren();
+        optionsElement.querySelectorAll(".matching-row").forEach(row => {
+            const select = row.querySelector(".matching-select");
+            const itemId = row.dataset.itemId;
+            const pair = `${select.value}-${itemId}`;
+            select.disabled = true;
 
-            const percent = totalAnswered > 0
-                ? Math.round((score / totalAnswered) * 100)
-                : 0;
+            if (correctSet.has(pair)) {
+                row.classList.add("correct");
+            } else {
+                row.classList.add("wrong");
+                const validTargets = [...correctSet]
+                    .filter(p => p.endsWith(`-${itemId}`))
+                    .map(p => targetMap[p.split("-")[0]])
+                    .join(", ");
+                const note = document.createElement("div");
+                note.className = "matching-answer-note";
+                note.textContent = `Correct match: ${validTargets}`;
+                row.appendChild(note);
+            }
+        });
+    } else {
+        const chosen = new Set(
+            Array.isArray(given) ? given.map(String) : [String(given)]
+        );
 
-            const heading = document.createElement("h2");
-            heading.textContent = "Quiz Completed!";
+        const correctAnswers = getCorrectAnswers(q);
 
-            const scoreText = document.createElement("p");
-            scoreText.textContent =
-                `Your Score: ${score} out of ${totalAnswered} (${percent}%)`;
+        optionsElement.querySelectorAll("button").forEach(button => {
+            const key = button.dataset.key;
+            const isRight = correctAnswers.includes(key);
 
-            const note = document.createElement("p");
+            button.disabled = true;
+            button.classList.remove("selected");
 
-            note.style.fontSize = "16px";
-            note.style.fontWeight = "normal";
-            note.style.color = "#64748b";
-            note.textContent = "Select a lecture to try again.";
+            if (chosen.has(key)) {
+                button.classList.add(
+                    isRight ? "correct" : "wrong"
+                );
+            } else if (isRight) {
+                button.classList.add(
+                    q.type === "multiple" ? "missed" : "correct"
+                );
+            }
+        });
+    }
 
-            resultElement.append(heading, scoreText, note);
+    checkButton.style.display = "none";
+
+    showFeedback(q, isCorrect);
+
+    nextButton.textContent =
+        totalAnswered < targetQuestionCount
+            ? "Next Question"
+            : "Show Result";
+
+    nextButton.style.display = "block";
+}
+
+// Show answer feedback safely
+function showFeedback(q, isCorrect) {
+    feedbackElement.replaceChildren();
+
+    const title = document.createElement("strong");
+
+    title.textContent = isCorrect
+        ? "Correct! "
+        : "Not quite. ";
+
+    feedbackElement.appendChild(title);
+
+    if (!isCorrect && q.type === "text") {
+        const answers = Array.isArray(q.answers)
+            ? q.answers
+            : q.answers != null
+                ? [q.answers]
+                : [];
+
+        if (answers.length > 0) {
+            feedbackElement.appendChild(
+                document.createTextNode(
+                    `Accepted answer: ${answers.join(" / ")}. `
+                )
+            );
         }
+    }
+
+    if (q.explanation) {
+        feedbackElement.appendChild(
+            document.createTextNode(q.explanation)
+        );
+    }
+    feedbackElement.className = isCorrect ? "ok" : "bad";
+    feedbackElement.style.display = "block";
+}
+
+// Move to the next unanswered question
+function nextQuestion() {
+    if (totalAnswered >= targetQuestionCount) {
+        showResult();
+        return;
+    }
+
+    const nextIndex = getWeightedRandomIndex();
+    if (nextIndex === -1) {
+        showResult();
+        return;
+    }
+    activeQuestionPointer = nextIndex;
+
+    // Remove the selected index so it cannot repeat
+    remainingQuestions = remainingQuestions.filter(
+        index => index !== nextIndex
+    );
+    loadQuestion();
+}
+
+// Display the final score
+function showResult() {
+    quizScreen.style.display = "none";
+    resultElement.replaceChildren();
+
+    const percent = totalAnswered > 0
+        ? Math.round((score / totalAnswered) * 100)
+        : 0;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Quiz Completed!";
+
+    const scoreText = document.createElement("p");
+    scoreText.textContent =
+        `Your Score: ${score} out of ${totalAnswered} (${percent}%)`;
+
+    const note = document.createElement("p");
+
+    note.style.fontSize = "16px";
+    note.style.fontWeight = "normal";
+    note.style.color = "#64748b";
+    note.textContent = "Select a lecture to try again.";
+
+    resultElement.append(heading, scoreText, note);
+}
     </script>
 </body>
 </html>
