@@ -1,4 +1,38 @@
 // Ethereum (proof-of-stake, RANDAO, DAO, Beacon Chain and Sharding)
+function renderOpenQuestion(q, container) {
+  container.innerHTML = "";
+
+  const title = document.createElement("h3");
+  title.textContent = q.question;
+
+  const pre = document.createElement("pre");
+  pre.className = "code-box";
+  const code = document.createElement("code");
+  code.textContent = q.code;   // textContent shows < > & literally
+  pre.appendChild(code);
+
+  const btn = document.createElement("button");
+  btn.textContent = "Show solution";
+
+  const solution = document.createElement("div");
+  solution.className = "solution";
+  solution.hidden = true;
+  solution.textContent = q.solution + "\n\n" + q.explanation;
+
+  btn.addEventListener("click", () => {
+    solution.hidden = false;
+    btn.disabled = true;
+    // enable your "Next" button here
+  });
+
+  container.append(title, pre, btn, solution);
+}
+
+// in your existing render function:
+if (q.type === "open") {
+  renderOpenQuestion(q, container);
+  return;
+}
 
 const quizData_13 = [
   {id: 1,
