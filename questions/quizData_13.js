@@ -402,7 +402,7 @@ const quizData_13 = [
   {
     id: 29,
     type: "open",
-    question: "Find the vulnerability in this contract. How could an attacker exploit it?",
+    question: "",
     code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -427,7 +427,7 @@ contract Vault {
   {
   id: 30,
   type: "open",
-  question: "Find the arithmetic vulnerability in this contract. How could an attacker trigger it?",
+  question: "",
   code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -455,7 +455,7 @@ contract TimelockWallet {
 {
   id: 31,
   type: "open",
-  question: "Find the access-control flaw in this contract. How could an attacker exploit it?",
+  question: "",
   code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -509,7 +509,7 @@ contract AuctionRefunds {
 {
   id: 33,
   type: "open",
-  question: "Find the bug in this payout function and explain what goes wrong when a transfer fails.",
+  question: "",
   code: `// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
