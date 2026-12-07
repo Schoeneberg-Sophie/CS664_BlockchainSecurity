@@ -525,5 +525,28 @@ contract RewardPool {
 }`,
   solution: "Unchecked return value: .send(amount) returns false on failure instead of reverting. If the transfer fails (for example, due to out-of-gas or a contract rejecting ETH), pendingRewards[msg.sender] has already been set to 0 and the user loses their reward.",
   explanation: "Fix: use (bool ok, ) = msg.sender.call{value: amount}(\"\"); and require(ok, \"Transfer failed\"); (and ideally use a reentrancy guard too)."
+},
+  {
+  id: 34,
+  type: "open",
+  question: "Identify the risk related to sentinel/signed-bit values in this contract and explain how to harden it.",
+  code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract QuotaManager {
+    mapping(address => int256) public remainingQuota;
+
+    function setInitialQuota(address user, int256 quota) external {
+        remainingQuota[user] = quota;
+    }
+
+    function consume(address user, int256 amount) external {
+        // Buggy check: assumes negative/all-ones sentinel values won't bypass logic
+        require(remainingQuota[user] != 0, "No quota");
+        remainingQuota[user] -= amount;
+    }
+}`,
+  solution: "Using non-zero/signed sentinel values (like -1, represented in two's complement with all bits set to 1) instead of explicit non-negative bounds allows unexpected states or signed/unsigned mismatches to bypass simple 'not equal to zero' checks.",
+  explanation: "Fix: enforce explicit non-negative bounds (e.g., uint256 and require(remainingQuota[user] >= amount)) rather than relying on sentinel values or != 0 checks."
 }
 ];
