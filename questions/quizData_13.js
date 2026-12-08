@@ -118,7 +118,7 @@ const quizData_13 = [
     options: [
       { id: "a", text: "An attacker guesses the private key of a smart contract owner to drain funds directly." },
       { id: "b", text: "An attacker front-runs a transaction by paying a higher gas fee to jump ahead in the block." },
-      { id: "c", text: "An attacker has a smart contract that has no receive function and initiates a withdrawal of funds from another smart contract. Because there is no receipt function, the money gets withdrawn over and over again." },
+      { id: "c", text: "An attacker has a smart contract that has a receive function calling the contract again, and initiates a withdrawal of funds from another smart contract. Because there is of this receive function, the money gets withdrawn over and over again (fallback() function)." },
       { id: "d", text: "An attacker overloads a smart contract with spam transactions until its storage permanently locks." }
     ],
     correct: ["c"],
