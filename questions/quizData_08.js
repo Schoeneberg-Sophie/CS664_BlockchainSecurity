@@ -54,7 +54,7 @@ const quizData_08 = [
     type: "multiple",
     question: "What are ring signatures used for?",
     options: [
-      { id: "a", text: "to encrypt the message content for the reciπent" },
+      { id: "a", text: "to encrypt the message content for the recipient" },
       { id: "b", text: "to conceal which output address has been used" },
       { id: "c", text: "to provide signature for K° without revealing K°" },
       { id: "d", text: "to speed up blockchain consensus times" }
