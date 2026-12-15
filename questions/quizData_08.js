@@ -60,7 +60,7 @@ const quizData_08 = [
       { id: "d", text: "to speed up blockchain consensus times" }
     ],
     correct: ["b", "c"],
-    explanation: "Ring signatures provide signer anonymity by grouπng a real public key with multiple foreign decoy keys, making it impossible for an observer to tell which member of the ring actually authorized the transaction."
+    explanation: "Ring signatures provide signer anonymity by grouping a real public key with multiple foreign decoy keys, making it impossible for an observer to tell which member of the ring actually authorised the transaction."
   },
   {
     id: 6,
@@ -196,7 +196,7 @@ const quizData_08 = [
     options: [
       { id: "a", text: "by knowing the secret key k to compute the correct r based on a given c" },
       { id: "b", text: "by knowing the secret key k to compute the correct a based on a given c" },
-      { id: "c", text: "by looπng through the hash function until a collision is found" },
+      { id: "c", text: "by looking through the hash function until a collision is found" },
       { id: "d", text: "by setting all decoy responses to zero" }
     ],
     correct: ["a"],
